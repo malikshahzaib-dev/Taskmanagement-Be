@@ -13,6 +13,6 @@ const organizationSchema = new Schema<IOrganization>({
 const Organization = mongoose.model<IOrganization>(
   "Organization",
   organizationSchema,
-);
+); 
 
 export default Organization;

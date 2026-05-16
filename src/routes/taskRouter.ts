@@ -19,6 +19,19 @@ taskRouter.get(
     const { teamId } = req.query;
 
     if (!teamId) {
+      if (req.user?.role === "Organization Admin") {
+        const teams = await Team.find({ organizationId: req.user.organizationId });
+        const teamIds = teams.map((t) => t._id);
+        const tasks = await Task.find({ teamId: { $in: teamIds } })
+          .populate("assignTo", "fullName email")
+          .populate("teamId", "teamName");
+
+        return res.send({
+          message: "Organization tasks fetched successfully",
+          tasks,
+        });
+      }
+
       return res.status(400).send({
         message: "teamId is required",
       });
@@ -35,7 +48,7 @@ taskRouter.get(
 );
    
 
-//////////////////////////////////////////////////////////////
+///////////////////////////////   ///////////////////////////////
 //////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////
 
